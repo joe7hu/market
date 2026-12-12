@@ -37,7 +37,7 @@ def _postgres_url(*, host, port, user, dbname, password=None) -> str:
     ).render_as_string(hide_password=False)
 
 
-def _load_migrated_database(**connection: object) -> None:
+def _load_migrated_database(*, autocommit: bool = False, **connection: object) -> None:
     upgrade_database(_postgres_url(**connection))
 
 

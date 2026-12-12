@@ -444,7 +444,7 @@ def test_route_manifest_matches_generated_openapi() -> None:
 def test_retained_routes_have_explicit_router_owners() -> None:
     import json
 
-    from fastapi.routing import APIRoute
+    from fastapi.routing import APIRoute, iter_route_contexts
     from investment_panel.api.main import app
 
     manifest = json.loads((REPO_ROOT / "docs" / "api-route-manifest.json").read_text(encoding="utf-8"))
@@ -454,8 +454,8 @@ def test_retained_routes_have_explicit_router_owners() -> None:
         for method in methods
     }
     observed: dict[tuple[str, str], str] = {}
-    for route in app.routes:
-        if not isinstance(route, APIRoute) or not route.path.startswith("/api/"):
+    for route in iter_route_contexts(app.routes):
+        if not isinstance(route.original_route, APIRoute) or not route.path.startswith("/api/"):
             continue
         for method in route.methods or ():
             if method in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
